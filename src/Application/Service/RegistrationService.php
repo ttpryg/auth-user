@@ -45,13 +45,13 @@ class RegistrationService
         }
 
         // Validate email uniqueness (including trashed accounts to avoid DB constraint crash)
-        if ($this->userRepository->findByEmail($email, includeTrashed: true) instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+        if ($this->userRepository->findByEmail($email, includeTrashed: true) instanceof User) {
             throw UserAlreadyExistsException::forEmail($email);
         }
 
         // Validate username uniqueness if provided and required
         if ($username !== null && $this->authConfig->requireUniqueUsername) {
-            if ($this->userRepository->findByUsername($username, includeTrashed: true) instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+            if ($this->userRepository->findByUsername($username, includeTrashed: true) instanceof User) {
                 throw UserAlreadyExistsException::forUsername($username);
             }
         }

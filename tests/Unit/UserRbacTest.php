@@ -4,6 +4,7 @@ namespace Ttpryg\AuthUser\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Ttpryg\AuthUser\Application\Service\RbacManager;
+use Ttpryg\AuthUser\Contracts\RbacRepositoryInterface;
 use Ttpryg\AuthUser\Domain\Entity\Permission;
 use Ttpryg\AuthUser\Domain\Entity\Role;
 use Ttpryg\AuthUser\Domain\Entity\User;
@@ -41,7 +42,7 @@ class UserRbacTest extends TestCase
     public function test_authorize_role_fails_on_missing_role(): void
     {
         $user = new User('customer@example.com', 'hash', roles: [new Role('customer', 'Customer')]);
-        $rbacManager = new RbacManager($this->createMock(\Ttpryg\AuthUser\Contracts\RbacRepositoryInterface::class));
+        $rbacManager = new RbacManager($this->createMock(RbacRepositoryInterface::class));
 
         $this->expectException(UnauthorizedException::class);
         $rbacManager->authorizeRole($user, 'admin');
@@ -51,7 +52,7 @@ class UserRbacTest extends TestCase
     public function test_authorize_permission_fails_on_missing_permission(): void
     {
         $user = new User('customer@example.com', 'hash', permissions: [new Permission('post:read', 'Read Post')]);
-        $rbacManager = new RbacManager($this->createMock(\Ttpryg\AuthUser\Contracts\RbacRepositoryInterface::class));
+        $rbacManager = new RbacManager($this->createMock(RbacRepositoryInterface::class));
 
         $this->expectException(UnauthorizedException::class);
         $rbacManager->authorizePermission($user, 'post:delete');

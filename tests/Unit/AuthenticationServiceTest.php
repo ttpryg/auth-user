@@ -3,10 +3,13 @@
 namespace Ttpryg\AuthUser\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Ttpryg\AuthUser\Application\Config\AuthConfig;
 use Ttpryg\AuthUser\Application\Service\AuthenticationService;
+use Ttpryg\AuthUser\Contracts\EventDispatcherInterface;
 use Ttpryg\AuthUser\Contracts\PasswordHasherInterface;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
 use Ttpryg\AuthUser\Domain\Entity\User;
+use Ttpryg\AuthUser\Domain\Event\UserLoggedInEvent;
 use Ttpryg\AuthUser\Domain\Exception\InvalidCredentialsException;
 use Ttpryg\AuthUser\Domain\Exception\UserInactiveException;
 
@@ -101,7 +104,7 @@ class AuthenticationServiceTest extends TestCase
     {
         $repo = $this->createMock(UserRepositoryInterface::class);
         $hasher = $this->createMock(PasswordHasherInterface::class);
-        $dispatcher = $this->createMock(\Ttpryg\AuthUser\Contracts\EventDispatcherInterface::class);
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
 
         $user = new User('user@example.com', 'hashed_pass', 'username', isActive: false, metadata: [], id: 1);
         $repo->method('findByEmail')->with('user@example.com')->willReturn($user);
@@ -111,9 +114,9 @@ class AuthenticationServiceTest extends TestCase
 
         $dispatcher->expects($this->once())
             ->method('dispatch')
-            ->with($this->isInstanceOf(\Ttpryg\AuthUser\Domain\Event\UserLoggedInEvent::class));
+            ->with($this->isInstanceOf(UserLoggedInEvent::class));
 
-        $authConfig = new \Ttpryg\AuthUser\Application\Config\AuthConfig(allowInactiveLogin: true);
+        $authConfig = new AuthConfig(allowInactiveLogin: true);
         $authenticationService = new AuthenticationService($repo, $hasher, authConfig: $authConfig, eventDispatcher: $dispatcher);
         $result = $authenticationService->authenticate('user@example.com', 'password123');
 
