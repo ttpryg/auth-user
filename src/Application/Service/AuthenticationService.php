@@ -7,9 +7,11 @@ namespace Ttpryg\AuthUser\Application\Service;
 use Ttpryg\AuthUser\Application\Config\AuthConfig;
 use Ttpryg\AuthUser\Contracts\EventDispatcherInterface;
 use Ttpryg\AuthUser\Contracts\PasswordHasherInterface;
+use Ttpryg\AuthUser\Contracts\TokenRepositoryInterface;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
 use Ttpryg\AuthUser\Domain\Entity\User;
 use Ttpryg\AuthUser\Domain\Event\UserLoggedInEvent;
+use Ttpryg\AuthUser\Domain\Event\UserLoggedOutEvent;
 use Ttpryg\AuthUser\Domain\Exception\InvalidCredentialsException;
 use Ttpryg\AuthUser\Domain\Exception\UserInactiveException;
 
@@ -23,7 +25,8 @@ class AuthenticationService
         private readonly UserRepositoryInterface $userRepository,
         private readonly PasswordHasherInterface $passwordHasher,
         ?AuthConfig $authConfig = null,
-        private readonly ?EventDispatcherInterface $eventDispatcher = null
+        private readonly ?EventDispatcherInterface $eventDispatcher = null,
+        private readonly ?TokenRepositoryInterface $tokenRepository = null
     ) {
         $this->authConfig = $authConfig ?? new AuthConfig;
     }
@@ -60,5 +63,14 @@ class AuthenticationService
         $this->eventDispatcher?->dispatch(new UserLoggedInEvent($user));
 
         return $user;
+    }
+
+    public function logout(User $user, ?string $token = null): void
+    {
+        if ($token !== null) {
+            $this->tokenRepository?->revokeToken($token);
+        }
+
+        $this->eventDispatcher?->dispatch(new UserLoggedOutEvent($user));
     }
 }
