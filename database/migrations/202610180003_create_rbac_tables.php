@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS permissions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS user_roles (
-    user_id BIGINT UNSIGNED NOT NULL,
+    user_id VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     role_id BIGINT UNSIGNED NOT NULL,
     PRIMARY KEY (user_id, role_id),
     CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
