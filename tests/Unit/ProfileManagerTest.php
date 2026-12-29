@@ -204,7 +204,7 @@ class ProfileManagerTest extends TestCase
 
         $dispatcher->expects($this->once())
             ->method('dispatch')
-            ->with($this->callback(fn (object $event): bool => $event instanceof UserAccountDeletedEvent && $event->softDeleted === true));
+            ->with($this->callback(fn (object $event): bool => $event instanceof UserAccountDeletedEvent && $event->softDeleted));
 
         $profileManager = new ProfileManager($repo, $hasher, $dispatcher);
         $result = $profileManager->deleteAccount(1, softDelete: true);
