@@ -10,6 +10,8 @@ use Ttpryg\AuthUser\Contracts\TokenRepositoryInterface;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
 use Ttpryg\AuthUser\Domain\Entity\User;
 use Ttpryg\AuthUser\Domain\Event\PasswordChangedEvent;
+use Ttpryg\AuthUser\Domain\Event\UserAccountDeletedEvent;
+use Ttpryg\AuthUser\Domain\Event\UserProfileUpdatedEvent;
 use Ttpryg\AuthUser\Domain\Event\UserStatusChangedEvent;
 use Ttpryg\AuthUser\Domain\Exception\InvalidCredentialsException;
 use Ttpryg\AuthUser\Domain\Exception\UserAlreadyExistsException;
@@ -161,6 +163,51 @@ class ProfileManagerTest extends TestCase
 
         $profileManager = new ProfileManager($repo, $hasher, $dispatcher, $tokenRepo);
         $result = $profileManager->changePassword(1, 'OldPassword123', 'NewPassword123');
+
+        $this->assertTrue($result);
+    }
+
+    public function test_update_profile_dispatches_event_with_changes(): void
+    {
+        $repo = $this->createMock(UserRepositoryInterface::class);
+        $hasher = $this->createMock(PasswordHasherInterface::class);
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+
+        $user = new User('old@example.com', 'hash', 'oldname', isActive: true, metadata: ['role' => 'user'], id: 1);
+        $repo->method('findById')->with(1)->willReturn($user);
+        $repo->method('findByEmail')->with('new@example.com')->willReturn(value: null);
+        $repo->method('update')->willReturn(value: true);
+
+        $dispatcher->expects($this->once())
+            ->method('dispatch')
+            ->with($this->callback(function (object $event): bool {
+                return $event instanceof UserProfileUpdatedEvent
+                    && $event->previousAttributes['email'] === 'old@example.com'
+                    && $event->changedAttributes['email'] === 'new@example.com';
+            }));
+
+        $profileManager = new ProfileManager($repo, $hasher, $dispatcher);
+        $result = $profileManager->updateProfile(1, email: 'new@example.com');
+
+        $this->assertTrue($result);
+    }
+
+    public function test_delete_account_dispatches_event(): void
+    {
+        $repo = $this->createMock(UserRepositoryInterface::class);
+        $hasher = $this->createMock(PasswordHasherInterface::class);
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+
+        $user = new User('user@example.com', 'hash', 'user', isActive: true, metadata: [], id: 1);
+        $repo->method('findById')->with(1, includeTrashed: true)->willReturn($user);
+        $repo->method('delete')->with(1, true)->willReturn(value: true);
+
+        $dispatcher->expects($this->once())
+            ->method('dispatch')
+            ->with($this->callback(fn (object $event): bool => $event instanceof UserAccountDeletedEvent && $event->softDeleted === true));
+
+        $profileManager = new ProfileManager($repo, $hasher, $dispatcher);
+        $result = $profileManager->deleteAccount(1, softDelete: true);
 
         $this->assertTrue($result);
     }

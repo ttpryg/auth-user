@@ -7,9 +7,11 @@ use Ttpryg\AuthUser\Application\Config\AuthConfig;
 use Ttpryg\AuthUser\Application\Service\AuthenticationService;
 use Ttpryg\AuthUser\Contracts\EventDispatcherInterface;
 use Ttpryg\AuthUser\Contracts\PasswordHasherInterface;
+use Ttpryg\AuthUser\Contracts\TokenRepositoryInterface;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
 use Ttpryg\AuthUser\Domain\Entity\User;
 use Ttpryg\AuthUser\Domain\Event\UserLoggedInEvent;
+use Ttpryg\AuthUser\Domain\Event\UserLoggedOutEvent;
 use Ttpryg\AuthUser\Domain\Exception\InvalidCredentialsException;
 use Ttpryg\AuthUser\Domain\Exception\UserInactiveException;
 
@@ -121,5 +123,26 @@ class AuthenticationServiceTest extends TestCase
         $result = $authenticationService->authenticate('user@example.com', 'password123');
 
         $this->assertSame($user, $result);
+    }
+
+    public function test_logout_revokes_token_and_dispatches_event(): void
+    {
+        $repo = $this->createMock(UserRepositoryInterface::class);
+        $hasher = $this->createMock(PasswordHasherInterface::class);
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $tokenRepo = $this->createMock(TokenRepositoryInterface::class);
+
+        $user = new User('user@example.com', 'hashed_pass', 'username', isActive: true, metadata: [], id: 1);
+
+        $tokenRepo->expects($this->once())
+            ->method('revokeToken')
+            ->with('raw_access_token');
+
+        $dispatcher->expects($this->once())
+            ->method('dispatch')
+            ->with($this->callback(fn (object $event): bool => $event instanceof UserLoggedOutEvent && $event->user === $user));
+
+        $authenticationService = new AuthenticationService($repo, $hasher, eventDispatcher: $dispatcher, tokenRepository: $tokenRepo);
+        $authenticationService->logout($user, 'raw_access_token');
     }
 }

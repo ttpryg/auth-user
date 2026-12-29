@@ -12,6 +12,8 @@ use Ttpryg\AuthUser\Contracts\TokenRepositoryInterface;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
 use Ttpryg\AuthUser\Domain\Entity\User;
 use Ttpryg\AuthUser\Domain\Event\PasswordChangedEvent;
+use Ttpryg\AuthUser\Domain\Event\UserAccountDeletedEvent;
+use Ttpryg\AuthUser\Domain\Event\UserProfileUpdatedEvent;
 use Ttpryg\AuthUser\Domain\Event\UserStatusChangedEvent;
 use Ttpryg\AuthUser\Domain\Exception\InvalidCredentialsException;
 use Ttpryg\AuthUser\Domain\Exception\UserAlreadyExistsException;
@@ -42,6 +44,9 @@ class ProfileManager
             throw UserNotFoundException::byId($userId);
         }
 
+        $previousAttributes = [];
+        $changedAttributes = [];
+
         if ($email !== null && $email !== $user->getEmail()) {
             if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 throw new InvalidArgumentException("Invalid email format: {$email}");
@@ -51,6 +56,8 @@ class ProfileManager
             if ($existing instanceof User && (string) $existing->getId() !== (string) $userId) {
                 throw UserAlreadyExistsException::forEmail($email);
             }
+            $previousAttributes['email'] = $user->getEmail();
+            $changedAttributes['email'] = $email;
             $user->setEmail($email);
         }
 
@@ -59,14 +66,27 @@ class ProfileManager
             if ($existing instanceof User && (string) $existing->getId() !== (string) $userId) {
                 throw UserAlreadyExistsException::forUsername($username);
             }
+            $previousAttributes['username'] = $user->getUsername();
+            $changedAttributes['username'] = $username;
             $user->setUsername($username);
         }
 
         if ($metadata !== null) {
-            $user->setMetadata(array_merge($user->getMetadata(), $metadata));
+            $previousAttributes['metadata'] = $user->getMetadata();
+            $mergedMetadata = array_merge($user->getMetadata(), $metadata);
+            $changedAttributes['metadata'] = $mergedMetadata;
+            $user->setMetadata($mergedMetadata);
         }
 
-        return $this->userRepository->update($user);
+        $result = $this->userRepository->update($user);
+
+        if ($result && $changedAttributes !== []) {
+            $this->eventDispatcher?->dispatch(
+                new UserProfileUpdatedEvent($user, $previousAttributes, $changedAttributes)
+            );
+        }
+
+        return $result;
     }
 
     public function changePassword(int|string $userId, string $currentPassword, string $newPassword): bool
@@ -125,6 +145,12 @@ class ProfileManager
             throw UserNotFoundException::byId($userId);
         }
 
-        return $this->userRepository->delete($userId, $softDelete);
+        $result = $this->userRepository->delete($userId, $softDelete);
+
+        if ($result) {
+            $this->eventDispatcher?->dispatch(new UserAccountDeletedEvent($user, $softDelete));
+        }
+
+        return $result;
     }
 }
