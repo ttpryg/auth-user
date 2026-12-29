@@ -28,7 +28,7 @@ class PdoRbacRepositoryTest extends TestCase
         // SQLite memory tables
         $this->pdo->exec('
             CREATE TABLE users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id VARCHAR(30) NOT NULL PRIMARY KEY,
                 username VARCHAR(50) NULL UNIQUE,
                 email VARCHAR(255) NOT NULL UNIQUE,
                 password_hash VARCHAR(255) NOT NULL,
@@ -56,7 +56,7 @@ class PdoRbacRepositoryTest extends TestCase
             );
 
             CREATE TABLE user_roles (
-                user_id INT NOT NULL,
+                user_id VARCHAR(30) NOT NULL,
                 role_id INT NOT NULL,
                 PRIMARY KEY (user_id, role_id)
             );
