@@ -35,7 +35,7 @@ class AuthenticationService
             ? $this->userRepository->findByEmail($identity)
             : $this->userRepository->findByUsername($identity);
 
-        if (! $user instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+        if (! $user instanceof User) {
             // Mitigate timing attack by performing a dummy hash verification
             $this->passwordHasher->verify($plainPassword, self::DUMMY_HASH);
             throw new InvalidCredentialsException;

@@ -10,6 +10,7 @@ use Ttpryg\AuthUser\Contracts\EventDispatcherInterface;
 use Ttpryg\AuthUser\Contracts\PasswordHasherInterface;
 use Ttpryg\AuthUser\Contracts\TokenRepositoryInterface;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
+use Ttpryg\AuthUser\Domain\Entity\User;
 use Ttpryg\AuthUser\Domain\Event\PasswordChangedEvent;
 use Ttpryg\AuthUser\Domain\Event\UserStatusChangedEvent;
 use Ttpryg\AuthUser\Domain\Exception\InvalidCredentialsException;
@@ -37,7 +38,7 @@ class ProfileManager
         ?array $metadata = null
     ): bool {
         $user = $this->userRepository->findById($userId);
-        if (! $user instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+        if (! $user instanceof User) {
             throw UserNotFoundException::byId($userId);
         }
 
@@ -47,7 +48,7 @@ class ProfileManager
             }
 
             $existing = $this->userRepository->findByEmail($email, includeTrashed: true);
-            if ($existing instanceof \Ttpryg\AuthUser\Domain\Entity\User && (string) $existing->getId() !== (string) $userId) {
+            if ($existing instanceof User && (string) $existing->getId() !== (string) $userId) {
                 throw UserAlreadyExistsException::forEmail($email);
             }
             $user->setEmail($email);
@@ -55,7 +56,7 @@ class ProfileManager
 
         if ($username !== null && $username !== $user->getUsername()) {
             $existing = $this->userRepository->findByUsername($username, includeTrashed: true);
-            if ($existing instanceof \Ttpryg\AuthUser\Domain\Entity\User && (string) $existing->getId() !== (string) $userId) {
+            if ($existing instanceof User && (string) $existing->getId() !== (string) $userId) {
                 throw UserAlreadyExistsException::forUsername($username);
             }
             $user->setUsername($username);
@@ -75,7 +76,7 @@ class ProfileManager
         }
 
         $user = $this->userRepository->findById($userId);
-        if (! $user instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+        if (! $user instanceof User) {
             throw UserNotFoundException::byId($userId);
         }
 
@@ -98,7 +99,7 @@ class ProfileManager
     public function toggleStatus(int|string $userId, bool $isActive): bool
     {
         $user = $this->userRepository->findById($userId);
-        if (! $user instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+        if (! $user instanceof User) {
             throw UserNotFoundException::byId($userId);
         }
 
@@ -120,7 +121,7 @@ class ProfileManager
     public function deleteAccount(int|string $userId, bool $softDelete = true): bool
     {
         $user = $this->userRepository->findById($userId, includeTrashed: true);
-        if (! $user instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+        if (! $user instanceof User) {
             throw UserNotFoundException::byId($userId);
         }
 

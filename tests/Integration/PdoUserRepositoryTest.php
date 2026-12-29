@@ -21,7 +21,7 @@ class PdoUserRepositoryTest extends TestCase
         // Create in-memory SQLite schema
         $this->pdo->exec('
             CREATE TABLE users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id VARCHAR(30) NOT NULL PRIMARY KEY,
                 username VARCHAR(50) NULL UNIQUE,
                 email VARCHAR(255) NOT NULL UNIQUE,
                 password_hash VARCHAR(255) NOT NULL,

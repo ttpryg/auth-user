@@ -10,6 +10,7 @@ use Ttpryg\AuthUser\Contracts\EventDispatcherInterface;
 use Ttpryg\AuthUser\Contracts\PasswordHasherInterface;
 use Ttpryg\AuthUser\Contracts\TokenRepositoryInterface;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
+use Ttpryg\AuthUser\Domain\Entity\User;
 use Ttpryg\AuthUser\Domain\Event\PasswordChangedEvent;
 use Ttpryg\AuthUser\Domain\Event\PasswordResetRequestedEvent;
 use Ttpryg\AuthUser\Domain\Exception\TokenInvalidException;
@@ -32,7 +33,7 @@ class PasswordResetService
     public function requestResetToken(string $email): ?string
     {
         $user = $this->userRepository->findByEmail($email);
-        if (! $user instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+        if (! $user instanceof User) {
             if ($this->authConfig->preventUserEnumeration) {
                 return null;
             }
@@ -68,7 +69,7 @@ class PasswordResetService
         }
 
         $user = $this->userRepository->findById($tokenObj->user_id);
-        if (! $user instanceof \Ttpryg\AuthUser\Domain\Entity\User) {
+        if (! $user instanceof User) {
             throw UserNotFoundException::byId($tokenObj->user_id);
         }
 

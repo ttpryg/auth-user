@@ -6,8 +6,10 @@ use PHPUnit\Framework\TestCase;
 use Ttpryg\AuthUser\Application\Service\ProfileManager;
 use Ttpryg\AuthUser\Contracts\EventDispatcherInterface;
 use Ttpryg\AuthUser\Contracts\PasswordHasherInterface;
+use Ttpryg\AuthUser\Contracts\TokenRepositoryInterface;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
 use Ttpryg\AuthUser\Domain\Entity\User;
+use Ttpryg\AuthUser\Domain\Event\PasswordChangedEvent;
 use Ttpryg\AuthUser\Domain\Event\UserStatusChangedEvent;
 use Ttpryg\AuthUser\Domain\Exception\InvalidCredentialsException;
 use Ttpryg\AuthUser\Domain\Exception\UserAlreadyExistsException;
@@ -140,7 +142,7 @@ class ProfileManagerTest extends TestCase
     {
         $repo = $this->createMock(UserRepositoryInterface::class);
         $hasher = $this->createMock(PasswordHasherInterface::class);
-        $tokenRepo = $this->createMock(\Ttpryg\AuthUser\Contracts\TokenRepositoryInterface::class);
+        $tokenRepo = $this->createMock(TokenRepositoryInterface::class);
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
 
         $user = new User('user@example.com', 'old_hash', 'user', isActive: true, metadata: [], id: 1);
@@ -155,7 +157,7 @@ class ProfileManagerTest extends TestCase
 
         $dispatcher->expects($this->once())
             ->method('dispatch')
-            ->with($this->isInstanceOf(\Ttpryg\AuthUser\Domain\Event\PasswordChangedEvent::class));
+            ->with($this->isInstanceOf(PasswordChangedEvent::class));
 
         $profileManager = new ProfileManager($repo, $hasher, $dispatcher, $tokenRepo);
         $result = $profileManager->changePassword(1, 'OldPassword123', 'NewPassword123');

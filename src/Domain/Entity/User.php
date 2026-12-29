@@ -10,6 +10,8 @@ use Ttpryg\AuthUser\Contracts\AuthenticatableInterface;
 
 class User implements AuthenticatableInterface
 {
+    public const DEFAULT_ID_PREFIX = 'usr_';
+
     private readonly ?DateTimeInterface $createdAt;
 
     private ?DateTimeInterface $updatedAt;

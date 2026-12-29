@@ -21,7 +21,7 @@ class RbacManager
     public function createRole(string $name, string $label, ?string $description = null): Role
     {
         $existing = $this->rbacRepository->findRoleByName($name);
-        if ($existing instanceof \Ttpryg\AuthUser\Domain\Entity\Role) {
+        if ($existing instanceof Role) {
             return $existing;
         }
 
@@ -31,7 +31,7 @@ class RbacManager
     public function createPermission(string $name, string $label, ?string $description = null): Permission
     {
         $existing = $this->rbacRepository->findPermissionByName($name);
-        if ($existing instanceof \Ttpryg\AuthUser\Domain\Entity\Permission) {
+        if ($existing instanceof Permission) {
             return $existing;
         }
 
@@ -46,7 +46,7 @@ class RbacManager
                 ? $this->rbacRepository->findRoleById($role)
                 : $this->rbacRepository->findRoleByName((string) $role);
 
-            if (! $found instanceof \Ttpryg\AuthUser\Domain\Entity\Role) {
+            if (! $found instanceof Role) {
                 throw RoleNotFoundException::byName((string) $role);
             }
             $roleId = $found->getId();
@@ -63,7 +63,7 @@ class RbacManager
                 ? $this->rbacRepository->findRoleById($role)
                 : $this->rbacRepository->findRoleByName((string) $role);
 
-            if (! $found instanceof \Ttpryg\AuthUser\Domain\Entity\Role) {
+            if (! $found instanceof Role) {
                 throw RoleNotFoundException::byName((string) $role);
             }
             $roleId = $found->getId();
@@ -80,7 +80,7 @@ class RbacManager
                 ? $this->rbacRepository->findRoleById($role)
                 : $this->rbacRepository->findRoleByName((string) $role);
 
-            if (! $found instanceof \Ttpryg\AuthUser\Domain\Entity\Role) {
+            if (! $found instanceof Role) {
                 throw RoleNotFoundException::byName((string) $role);
             }
             $roleId = $found->getId();
@@ -92,7 +92,7 @@ class RbacManager
                 ? $this->rbacRepository->findPermissionById($permission)
                 : $this->rbacRepository->findPermissionByName((string) $permission);
 
-            if (! $found instanceof \Ttpryg\AuthUser\Domain\Entity\Permission) {
+            if (! $found instanceof Permission) {
                 throw PermissionNotFoundException::byName((string) $permission);
             }
             $permId = $found->getId();

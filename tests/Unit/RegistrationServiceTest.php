@@ -30,7 +30,7 @@ class RegistrationServiceTest extends TestCase
 
         $repo->expects($this->once())
             ->method('save')
-            ->willReturnCallback(function (User $user): \Ttpryg\AuthUser\Domain\Entity\User {
+            ->willReturnCallback(function (User $user): User {
                 $user->setId(10);
 
                 return $user;

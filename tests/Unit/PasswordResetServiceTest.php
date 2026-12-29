@@ -3,6 +3,7 @@
 namespace Ttpryg\AuthUser\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Ttpryg\AuthUser\Application\Config\AuthConfig;
 use Ttpryg\AuthUser\Application\Service\PasswordResetService;
 use Ttpryg\AuthUser\Contracts\EventDispatcherInterface;
 use Ttpryg\AuthUser\Contracts\PasswordHasherInterface;
@@ -53,7 +54,7 @@ class PasswordResetServiceTest extends TestCase
 
         $userRepo->method('findByEmail')->with('unknown@example.com')->willReturn(value: null);
 
-        $authConfig = new \Ttpryg\AuthUser\Application\Config\AuthConfig(preventUserEnumeration: false);
+        $authConfig = new AuthConfig(preventUserEnumeration: false);
         $passwordResetService = new PasswordResetService($userRepo, $tokenRepo, $hasher, authConfig: $authConfig);
 
         $this->expectException(UserNotFoundException::class);
@@ -126,7 +127,7 @@ class PasswordResetServiceTest extends TestCase
 
         $userRepo->method('findByEmail')->with('unknown@example.com')->willReturn(value: null);
 
-        $authConfig = new \Ttpryg\AuthUser\Application\Config\AuthConfig(preventUserEnumeration: true);
+        $authConfig = new AuthConfig(preventUserEnumeration: true);
         $passwordResetService = new PasswordResetService($userRepo, $tokenRepo, $hasher, authConfig: $authConfig);
 
         $result = $passwordResetService->requestResetToken('unknown@example.com');

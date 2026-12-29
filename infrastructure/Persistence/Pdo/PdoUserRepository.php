@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use PDO;
 use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
 use Ttpryg\AuthUser\Domain\Entity\User;
+use Ttpryg\AuthUser\Domain\ValueObject\Ulid;
 
 class PdoUserRepository implements UserRepositoryInterface
 {
@@ -60,11 +61,17 @@ class PdoUserRepository implements UserRepositoryInterface
 
     public function save(User $user): User
     {
-        $sql = "INSERT INTO {$this->table} (username, email, password_hash, is_active, metadata, created_at, updated_at) 
-                VALUES (:username, :email, :password_hash, :is_active, :metadata, :created_at, :updated_at)";
+        // Generate a ULID with the default prefix if the user does not yet have an id.
+        if ($user->getId() === null) {
+            $user->setId(Ulid::generate(User::DEFAULT_ID_PREFIX));
+        }
+
+        $sql = "INSERT INTO {$this->table} (id, username, email, password_hash, is_active, metadata, created_at, updated_at)
+                VALUES (:id, :username, :email, :password_hash, :is_active, :metadata, :created_at, :updated_at)";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
+            'id' => $user->getId(),
             'username' => $user->getUsername(),
             'email' => $user->getEmail(),
             'password_hash' => $user->getPasswordHash(),
@@ -73,9 +80,6 @@ class PdoUserRepository implements UserRepositoryInterface
             'created_at' => $user->getCreatedAt()?->format('Y-m-d H:i:s'),
             'updated_at' => $user->getUpdatedAt()?->format('Y-m-d H:i:s'),
         ]);
-
-        $id = $this->pdo->lastInsertId();
-        $user->setId($id);
 
         return $user;
     }
