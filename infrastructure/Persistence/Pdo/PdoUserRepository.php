@@ -71,14 +71,14 @@ class PdoUserRepository implements UserRepositoryInterface
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            'id'           => $user->getId(),
-            'username'     => $user->getUsername(),
-            'email'        => $user->getEmail(),
-            'password_hash'=> $user->getPasswordHash(),
-            'is_active'    => $user->isActive() ? 1 : 0,
-            'metadata'     => json_encode($user->getMetadata()),
-            'created_at'   => $user->getCreatedAt()?->format('Y-m-d H:i:s'),
-            'updated_at'   => $user->getUpdatedAt()?->format('Y-m-d H:i:s'),
+            'id' => $user->getId(),
+            'username' => $user->getUsername(),
+            'email' => $user->getEmail(),
+            'password_hash' => $user->getPasswordHash(),
+            'is_active' => $user->isActive() ? 1 : 0,
+            'metadata' => json_encode($user->getMetadata()),
+            'created_at' => $user->getCreatedAt()?->format('Y-m-d H:i:s'),
+            'updated_at' => $user->getUpdatedAt()?->format('Y-m-d H:i:s'),
         ]);
 
         return $user;
